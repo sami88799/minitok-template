@@ -151,6 +151,16 @@ def determinize(nfa: NFA, label_of: dict[int, str], priority: list[str]) -> DFA:
     )
 
 
+def _iter_token_classes(spec: "TokenSpec"):
+    if hasattr(spec, "tokens"):
+        return spec.tokens
+    if hasattr(spec, "rules"):
+        return spec.rules
+    if isinstance(spec, (list, tuple)):
+        return spec
+    return []
+
+
 def build_token_dfa(spec: "TokenSpec") -> DFA:
     from .regex_compiler import compile_regex
 
@@ -166,7 +176,7 @@ def build_token_dfa(spec: "TokenSpec") -> DFA:
     combined_states.add(new_start)
     combined_transitions[new_start] = {EPS: set()}
 
-    for tok_cls in spec.tokens:
+    for tok_cls in _iter_token_classes(spec):
         priority.append(tok_cls.name)
         sub_nfa = compile_regex(tok_cls.regex)
         offset = next_state_id
@@ -204,7 +214,7 @@ def build_token_dfa(spec: "TokenSpec") -> DFA:
 
 
 def scan(dfa: DFA, spec: "TokenSpec", text: str) -> list[Token]:
-    skip_classes = {t.name for t in spec.tokens if t.skip}
+    skip_classes = {t.name for t in _iter_token_classes(spec) if getattr(t, "skip", False)}
     tokens: list[Token] = []
     pos = 0
     n = len(text)
