@@ -96,9 +96,17 @@ def load_spec(source: str | Path) -> TokenSpec:
             raise SpecError(f"Spec file not found: {source}")
         raw_text = source.read_text(encoding="utf-8")
     else:
-        candidate_path = Path(source)
-        if len(source) < 512 and candidate_path.is_file():
-            raw_text = candidate_path.read_text(encoding="utf-8")
+        stripped = source.strip()
+        looks_like_json = stripped.startswith(("{", "[")) or "\n" in source or "\r" in source
+        if not looks_like_json and len(source) < 260:
+            try:
+                candidate_path = Path(source)
+                if candidate_path.is_file():
+                    raw_text = candidate_path.read_text(encoding="utf-8")
+                else:
+                    raw_text = source
+            except OSError:
+                raw_text = source
         else:
             raw_text = source
 
