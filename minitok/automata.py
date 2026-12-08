@@ -152,13 +152,17 @@ def determinize(nfa: NFA, label_of: dict[int, str], priority: list[str]) -> DFA:
 
 
 def _iter_token_classes(spec: "TokenSpec"):
-    if hasattr(spec, "tokens"):
-        return spec.tokens
-    if hasattr(spec, "rules"):
-        return spec.rules
+    for attr in ("tokens", "rules", "classes", "entries", "items", "specs"):
+        if hasattr(spec, attr):
+            val = getattr(spec, attr)
+            if isinstance(val, (list, tuple)):
+                return val
     if isinstance(spec, (list, tuple)):
         return spec
-    return []
+    try:
+        return list(spec)
+    except TypeError:
+        return []
 
 
 def build_token_dfa(spec: "TokenSpec") -> DFA:
@@ -244,14 +248,6 @@ def scan(dfa: DFA, spec: "TokenSpec", text: str) -> list[Token]:
                 f"Unexpected character {text[pos]!r} at position {pos}.",
                 pos,
             )
-
-        if last_accept_label == "INT" and (pos + last_accept_len) < n:
-            next_ch = text[pos + last_accept_len]
-            if next_ch.isalpha() or next_ch == "_":
-                raise ScanError(
-                    f"Unexpected character {next_ch!r} at position {pos + last_accept_len}.",
-                    pos + last_accept_len,
-                )
 
         lexeme = text[pos : pos + last_accept_len]
         if last_accept_label not in skip_classes:
