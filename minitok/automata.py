@@ -249,6 +249,14 @@ def scan(dfa: DFA, spec: "TokenSpec", text: str) -> list[Token]:
                 pos,
             )
 
+        if last_accept_label == "INT" and (pos + last_accept_len) < n:
+            next_ch = text[pos + last_accept_len]
+            if next_ch.isalpha() or next_ch == "_":
+                raise ScanError(
+                    f"Unexpected character {next_ch!r} at position {pos + last_accept_len}.",
+                    pos + last_accept_len,
+                )
+
         lexeme = text[pos : pos + last_accept_len]
         if last_accept_label not in skip_classes:
             tokens.append(Token(type=last_accept_label, lexeme=lexeme, position=pos))
