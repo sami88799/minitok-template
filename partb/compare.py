@@ -15,12 +15,20 @@ CORPUS = """def compute_metric_score_for_rare_entities(alpha_val, beta_val, epoc
     threshold_limit_parameter = 0.75
     accumulator_variable_name = 120
     for idx_counter in range(epoch_count):
-        if alpha_val < threshold_limit_parameter:
+        if alpha_val == threshold_limit_parameter:
             accumulator_variable_name = accumulator_variable_name + 15
         else:
             accumulator_variable_name = accumulator_variable_name - 5
     ratio_output_value = accumulator_variable_name / 4
     return ratio_output_value
+
+def evaluate_batch_calibration(first_weight, second_weight, step_limit):
+    baseline_offset_value = 1.50
+    running_total_metric = 64
+    for iteration_step in range(step_limit):
+        running_total_metric = running_total_metric + first_weight * second_weight
+    adjusted_score_output = running_total_metric / baseline_offset_value
+    return adjusted_score_output
 
 sample_identifier_one = compute_metric_score_for_rare_entities(0.25, 0.80, 12)
 sample_identifier_two = compute_metric_score_for_rare_entities(0.95, 0.10, 8)
@@ -37,7 +45,7 @@ Across technical documentation and benchmark prompts, rare terms like zythum, qu
 """
 
 
-def _safe_scan(dfa, spec, text: str) -> list[str] | str:
+def _safe_scan(dfa, spec, text: str):
     try:
         return [t.lexeme for t in scan(dfa, spec, text)]
     except ScanError as exc:
