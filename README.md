@@ -127,3 +127,20 @@ Partial bonus is not awarded; the gate is all-or-nothing.
    run at least once (even if red).
 2. **Final submission:** the last push before the deadline announced on
    Blackboard is graded.
+
+## Part B Comparison: minitok, Scratch BPE, and tiktoken (`cl100k_base`)
+
+- **Corpus & Quantitative Results (1,909 bytes):**
+  - `minitok` scanner (DFA-based rule scanner): matches defined lexemes (`FLOAT`, `INT`, `IDENT`, `OP`, `WS`) and raises `ScanError` on characters outside the specification (such as `(` at position 42 or emoji `🚀`).
+  - `tiktoken` (`cl100k_base`): **381** tokens total and **229** distinct token IDs.
+  - `Scratch BPE` (`120` merges): **920** tokens total and **140** distinct pieces with lossless `encode` / `decode` round-trip reconstruction.
+- **Probe Segmentation Highlights:**
+  - `zythum`: `minitok` -> `['zythum']` | `tiktoken` -> `['zy', 'th', 'um']` | `scratch_bpe` -> `['z', 'y', 'th', 'um']`
+  - `quixoticity`: `minitok` -> `['quixoticity']` | `tiktoken` -> `['qu', 'ix', 'otic', 'ity']` | `scratch_bpe` -> `['qu', 'i', 'x', 'o', 'tic', 'it', 'y']`
+  - `compute_metric_score_for_rare_entities`: `minitok` -> single `IDENT` lexeme | split into multiple subwords in both `tiktoken` and `scratch_bpe`
+  - `3.14159` & `2026`: `minitok` matches as single tokens under the spec, whereas `tiktoken` and `scratch_bpe` split digits into subword/piece chunks
+  - `🚀`: `minitok` raises `ScanError`, while `tiktoken` uses byte-level tokens and `scratch_bpe` preserves the piece
+- **Scratch BPE vs. tiktoken Discussion:**
+  - `minitok` relies on explicit regular expressions compiled into automata and token-class priority, making it deterministic for formal lexical classes while rejecting unknown characters.
+  - Our `scratch BPE` learns merges purely from the local corpus with a small merge budget (`120` merges), resulting in finer subword splits (**920** tokens) and exact round-trip decoding.
+  - `tiktoken` (`cl100k_base`) combines regex pre-tokenization rules with a broad pre-trained subword vocabulary, achieving higher compression (**381** tokens) on standard English and code patterns.
