@@ -30,8 +30,8 @@ pdf.set_font("Helvetica", "B", 12)
 pdf.cell(pdf.epw, 8, "1. Corpus & Lexical Specification Overview", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 pdf.set_font("Helvetica", "", 10)
 sec1 = [
-    "- Corpus Size: 1,909 UTF-8 bytes combining Python-like statements, descriptive identifiers, decimals and integers, prose on lexical analysis and subword tokenization, rare words (zythum, quixoticity, phlogiston), and emojis.",
-    "- Token Specification (partb/spec.json): Defines WS (skip=true), FLOAT, INT, IDENT, and OP (==, =, +, -, *, /). Characters outside the grammar or spec such as '(' at position 42 or emoji '🚀' trigger ScanError in minitok.",
+    "- Corpus Size: 1,909 UTF-8 bytes combining Python-like statements, descriptive identifiers, decimals and integers, prose on lexical analysis and subword tokenization, rare words (zythum, quixoticity, phlogiston), and emojis [U+1F680].",
+    "- Token Specification (partb/spec.json): Defines WS (skip=true), FLOAT, INT, IDENT, and OP (==, =, +, -, *, /). Characters outside the grammar or spec such as '(' at position 42 or emoji [U+1F680] trigger ScanError in minitok.",
     "- Validation Constraint: Shorthand classes in spec validation are limited to <digit> and <letter>, so unsupported operator sequences like '<=|>' were excluded from partb/spec.json.",
 ]
 for line in sec1:
@@ -59,8 +59,6 @@ rows = [
 for r in rows:
     y_start = pdf.get_y()
     x_start = pdf.get_x()
-    max_h = 7
-    # Compute required height
     temp_heights = []
     for w, val in zip(col_w, r):
         lines_cnt = len(pdf.multi_cell(w - 2, 5, val, split_only=True))
